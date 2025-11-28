@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query Interface - Sustainable Energy Database</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .query-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .query-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .results-section {
+            padding: 30px;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+        
+        .info {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1976d2;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .examples {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .examples h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .example-query {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: all 0.2s;
+        }
+        
+        .example-query:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗄️ SQL Query Interface</h1>
+            <p>Query the Sustainable Energy Database</p>
+        </div>
+        
+        <div class="query-section">
+            <label for="sql-query">Enter SQL Query (SELECT only):</label>
+            <textarea id="sql-query" placeholder="SELECT Entity, Year, Renewable_energy_share_in_the_total_final_energy_consumption_pct FROM sustainable_energy WHERE Entity = 'Italy' LIMIT 10;">SELECT Entity, Year, Access_to_electricity_pct_of_population, Renewable_energy_share_in_the_total_final_energy_consumption_pct FROM sustainable_energy LIMIT 10;</textarea>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="executeQuery()">▶ Execute Query</button>
+                <button class="btn-secondary" onclick="clearQuery()">Clear</button>
+            </div>
+            
+            <div class="examples">
+                <h3>📋 Example Queries:</h3>
+                <div class="example-query" onclick="setQuery(`SELECT Entity, Year, Renewable_energy_share_in_the_total_final_energy_consumption_pct FROM sustainable_energy WHERE Entity = 'Italy' ORDER BY Year;`)">
+                    Get all data for Italy
+                </div>
+                <div class="example-query" onclick="setQuery(`SELECT Entity, Year, Access_to_electricity_pct_of_population FROM sustainable_energy WHERE Year = 2020 AND Access_to_electricity_pct_of_population >= 100 ORDER BY Entity;`)">
+                    Countries with 100% electricity access in 2020
+                </div>
+                <div class="example-query" onclick="setQuery(`SELECT Entity, AVG(Value_co2_emissions_kt_by_country) as avg_co2 FROM sustainable_energy WHERE Value_co2_emissions_kt_by_country IS NOT NULL GROUP BY Entity ORDER BY avg_co2 DESC LIMIT 10;`)">
+                    Top 10 countries by average CO2 emissions
+                </div>
+                <div class="example-query" onclick="setQuery(`SELECT DISTINCT Entity FROM sustainable_energy ORDER BY Entity;`)">
+                    List all countries
+                </div>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <div id="message"></div>
+            <div id="results"></div>
+        </div>
+    </div>
+    
+    <script>
+        function setQuery(query) {
+            document.getElementById('sql-query').value = query;
+        }
+        
+        function clearQuery() {
+            document.getElementById('sql-query').value = '';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('message').innerHTML = '';
+        }
+        
+        async function executeQuery() {
+            const query = document.getElementById('sql-query').value.trim();
+            const messageDiv = document.getElementById('message');
+            const resultsDiv = document.getElementById('results');
+            
+            if (!query) {
+                messageDiv.innerHTML = '<div class="error">Please enter a SQL query.</div>';
+                return;
+            }
+            
+            messageDiv.innerHTML = '<div class="loading">⏳ Executing query...</div>';
+            resultsDiv.innerHTML = '';
+            
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.error) {
+                        messageDiv.innerHTML = `<div class="error">❌ Error: ${data.error}</div>`;
+                    } else {
+                        messageDiv.innerHTML = `<div class="info">✅ Query executed successfully. ${data.row_count} row(s) returned.</div>`;
+                        displayResults(data.columns, data.results);
+                    }
+                } else {
+                    messageDiv.innerHTML = `<div class="error">❌ Error: ${data.error || 'Unknown error'}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">❌ Network error: ${error.message}</div>`;
+            }
+        }
+        
+        function displayResults(columns, results) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (!columns || columns.length === 0 || !results || results.length === 0) {
+                resultsDiv.innerHTML = '<p>No results to display.</p>';
+                return;
+            }
+            
+            let html = '<div class="table-container"><table><thead><tr>';
+            
+            // Header row
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            // Data rows
+            results.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    const value = row[col];
+                    html += `<td>${value !== null && value !== undefined ? escapeHtml(String(value)) : '<em>NULL</em>'}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></div>';
+            resultsDiv.innerHTML = html;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Allow Ctrl+Enter to execute query
+        document.getElementById('sql-query').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                executeQuery();
+            }
+        });
+    </script>
+</body>
+</html>
+
