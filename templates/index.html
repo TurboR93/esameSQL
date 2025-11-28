@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQL Query Interface - Sustainable Energy Database</title>
+    <title>SQL Query Interface - Database Manager</title>
     <style>
         * {
             margin: 0;
@@ -19,12 +19,15 @@
         }
         
         .container {
-            max-width: 1400px;
+            max-width: 1600px;
             margin: 0 auto;
             background: white;
             border-radius: 12px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 40px);
         }
         
         .header {
@@ -41,6 +44,95 @@
         
         .header p {
             opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .sidebar-section {
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .sidebar-section h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .table-list {
+            list-style: none;
+        }
+        
+        .table-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .table-item:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+        }
+        
+        .table-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .table-item-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .table-item-delete {
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .table-item.active .table-item-delete {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .table-item-delete:hover {
+            opacity: 1;
+        }
+        
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
         }
         
         .query-section {
@@ -76,6 +168,7 @@
             margin-top: 15px;
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
         }
         
         button {
@@ -105,6 +198,56 @@
         
         .btn-secondary:hover {
             background: #e0e0e0;
+        }
+        
+        .btn-danger {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #cc0000;
+        }
+        
+        .upload-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .upload-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .file-input-wrapper {
+            margin-bottom: 15px;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            padding: 8px;
+            border: 2px dashed #667eea;
+            border-radius: 6px;
+            width: 100%;
+            background: white;
+        }
+        
+        .preview-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            display: none;
+        }
+        
+        .preview-section.active {
+            display: block;
+        }
+        
+        .preview-section h4 {
+            margin-bottom: 10px;
+            color: #333;
         }
         
         .results-section {
@@ -195,50 +338,330 @@
             background: #e3f2fd;
             border-color: #667eea;
         }
+        
+        .preview-table {
+            font-size: 12px;
+        }
+        
+        .preview-table th,
+        .preview-table td {
+            padding: 8px;
+            font-size: 11px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-height: 200px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>🗄️ SQL Query Interface</h1>
-            <p>Query the Sustainable Energy Database</p>
+            <p id="header-subtitle">Query the Database</p>
         </div>
         
-        <div class="query-section">
-            <label for="sql-query">Enter SQL Query (SELECT only):</label>
-            <textarea id="sql-query" placeholder="SELECT Entity, Year, Renewable_energy_share_in_the_total_final_energy_consumption_pct FROM sustainable_energy WHERE Entity = 'Italy' LIMIT 10;">SELECT Entity, Year, Access_to_electricity_pct_of_population, Renewable_energy_share_in_the_total_final_energy_consumption_pct FROM sustainable_energy LIMIT 10;</textarea>
-            
-            <div class="button-group">
-                <button class="btn-primary" onclick="executeQuery()">▶ Execute Query</button>
-                <button class="btn-secondary" onclick="clearQuery()">Clear</button>
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h3>📊 Tables</h3>
+                    <ul class="table-list" id="table-list">
+                        <li class="table-item">
+                            <span class="table-item-name">Loading...</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>📤 Upload CSV</h3>
+                    <div class="upload-section">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="csv-file-input" accept=".csv" />
+                        </div>
+                        <button class="btn-primary" onclick="uploadCSV()" style="width: 100%; padding: 10px;">Upload CSV</button>
+                        
+                        <div class="preview-section" id="preview-section">
+                            <h4>Preview (First 20 rows)</h4>
+                            <div id="preview-content"></div>
+                            <div style="margin-top: 15px;">
+                                <button class="btn-primary" onclick="createTableFromPreview()" style="width: 100%;">Create Table</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             
-            <div class="examples">
-                <h3>📋 Example Queries:</h3>
-                <div class="example-query" onclick="setQuery(`SELECT Entity, Year, Renewable_energy_share_in_the_total_final_energy_consumption_pct FROM sustainable_energy WHERE Entity = 'Italy' ORDER BY Year;`)">
-                    Get all data for Italy
+            <div class="content-area">
+                <div class="query-section">
+                    <label for="sql-query">Enter SQL Query (SELECT only):</label>
+                    <textarea id="sql-query" placeholder="SELECT * FROM table_name LIMIT 10;"></textarea>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="executeQuery()">▶ Execute Query</button>
+                        <button class="btn-secondary" onclick="clearQuery()">Clear</button>
+                    </div>
+                    
+                    <div class="examples">
+                        <h3>📋 Example Queries:</h3>
+                        <div class="example-query" id="example-1" onclick="setExampleQuery(1)">
+                            Click to load example query
+                        </div>
+                    </div>
                 </div>
-                <div class="example-query" onclick="setQuery(`SELECT Entity, Year, Access_to_electricity_pct_of_population FROM sustainable_energy WHERE Year = 2020 AND Access_to_electricity_pct_of_population >= 100 ORDER BY Entity;`)">
-                    Countries with 100% electricity access in 2020
-                </div>
-                <div class="example-query" onclick="setQuery(`SELECT Entity, AVG(Value_co2_emissions_kt_by_country) as avg_co2 FROM sustainable_energy WHERE Value_co2_emissions_kt_by_country IS NOT NULL GROUP BY Entity ORDER BY avg_co2 DESC LIMIT 10;`)">
-                    Top 10 countries by average CO2 emissions
-                </div>
-                <div class="example-query" onclick="setQuery(`SELECT DISTINCT Entity FROM sustainable_energy ORDER BY Entity;`)">
-                    List all countries
+                
+                <div class="results-section">
+                    <div id="message"></div>
+                    <div id="results"></div>
                 </div>
             </div>
-        </div>
-        
-        <div class="results-section">
-            <div id="message"></div>
-            <div id="results"></div>
         </div>
     </div>
     
     <script>
+        let currentTable = null;
+        let uploadedFilename = null;
+        let previewData = null;
+        
+        // Load tables on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadTables();
+        });
+        
+        async function loadTables() {
+            try {
+                const response = await fetch('/tables');
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.error('Error loading tables:', data.error);
+                    return;
+                }
+                
+                const tableList = document.getElementById('table-list');
+                tableList.innerHTML = '';
+                
+                if (data.tables.length === 0) {
+                    tableList.innerHTML = '<li class="table-item"><span class="table-item-name">No tables found</span></li>';
+                    return;
+                }
+                
+                data.tables.forEach(tableName => {
+                    const li = document.createElement('li');
+                    li.className = 'table-item';
+                    li.innerHTML = `
+                        <span class="table-item-name">${escapeHtml(tableName)}</span>
+                        <button class="table-item-delete" onclick="deleteTable('${escapeHtml(tableName)}', event)">×</button>
+                    `;
+                    li.onclick = () => selectTable(tableName);
+                    tableList.appendChild(li);
+                });
+                
+                // Select first table by default
+                if (data.tables.length > 0 && !currentTable) {
+                    selectTable(data.tables[0]);
+                }
+            } catch (error) {
+                console.error('Error loading tables:', error);
+            }
+        }
+        
+        function selectTable(tableName) {
+            currentTable = tableName;
+            
+            // Update active state
+            document.querySelectorAll('.table-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.table-item').forEach(item => {
+                if (item.querySelector('.table-item-name').textContent === tableName) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Update header
+            document.getElementById('header-subtitle').textContent = `Querying: ${tableName}`;
+            
+            // Update example queries
+            updateExampleQueries(tableName);
+        }
+        
+        function updateExampleQueries(tableName) {
+            const exampleDiv = document.getElementById('example-1');
+            exampleDiv.onclick = () => setQuery(`SELECT * FROM ${tableName} LIMIT 10;`);
+            exampleDiv.textContent = `SELECT * FROM ${tableName} LIMIT 10;`;
+        }
+        
+        async function uploadCSV() {
+            const fileInput = document.getElementById('csv-file-input');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('Please select a CSV file first.', 'error');
+                return;
+            }
+            
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                showMessage('Please select a CSV file.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                showMessage('Uploading file...', 'info');
+                const response = await fetch('/upload-csv', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    uploadedFilename = data.filename;
+                    showMessage('File uploaded successfully. Loading preview...', 'info');
+                    await previewCSV(data.filename);
+                } else {
+                    showMessage(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function previewCSV(filename) {
+            try {
+                const response = await fetch('/preview-csv', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ filename: filename })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    previewData = data;
+                    displayPreview(data);
+                } else {
+                    showMessage(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+        
+        function displayPreview(data) {
+            const previewSection = document.getElementById('preview-section');
+            const previewContent = document.getElementById('preview-content');
+            
+            let html = '<div class="table-container"><table class="preview-table"><thead><tr>';
+            
+            // Header row with types
+            data.headers.forEach((header, idx) => {
+                const type = data.column_types[idx] || 'TEXT';
+                html += `<th>${escapeHtml(header)}<br><small style="color: #666;">${type}</small></th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            // Sample rows
+            data.sample_rows.forEach(row => {
+                html += '<tr>';
+                data.headers.forEach((header, idx) => {
+                    const value = row[idx] !== undefined ? row[idx] : '';
+                    html += `<td>${escapeHtml(String(value))}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></div>';
+            html += `<p style="margin-top: 10px; color: #666; font-size: 12px;">Showing ${data.sample_rows.length} of ${data.row_count} preview rows</p>`;
+            
+            previewContent.innerHTML = html;
+            previewSection.classList.add('active');
+        }
+        
+        async function createTableFromPreview() {
+            if (!uploadedFilename || !previewData) {
+                showMessage('No preview data available.', 'error');
+                return;
+            }
+            
+            try {
+                showMessage('Creating table...', 'info');
+                const response = await fetch('/create-table', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ filename: uploadedFilename })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showMessage(`Table "${data.table_name}" created successfully with ${data.rows_inserted} rows!`, 'info');
+                    // Reset upload form
+                    document.getElementById('csv-file-input').value = '';
+                    document.getElementById('preview-section').classList.remove('active');
+                    uploadedFilename = null;
+                    previewData = null;
+                    // Reload tables
+                    await loadTables();
+                    // Select the new table
+                    selectTable(data.table_name);
+                } else {
+                    showMessage(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function deleteTable(tableName, event) {
+            event.stopPropagation();
+            
+            if (!confirm(`Are you sure you want to delete table "${tableName}"? This action cannot be undone.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/table/${encodeURIComponent(tableName)}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showMessage(`Table "${tableName}" deleted successfully.`, 'info');
+                    await loadTables();
+                    if (currentTable === tableName) {
+                        currentTable = null;
+                        document.getElementById('header-subtitle').textContent = 'Query the Database';
+                    }
+                } else {
+                    showMessage(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+        
         function setQuery(query) {
             document.getElementById('sql-query').value = query;
+        }
+        
+        function setExampleQuery(num) {
+            // This will be updated by selectTable
         }
         
         function clearQuery() {
@@ -247,13 +670,19 @@
             document.getElementById('message').innerHTML = '';
         }
         
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            const className = type === 'error' ? 'error' : 'info';
+            messageDiv.innerHTML = `<div class="${className}">${escapeHtml(message)}</div>`;
+        }
+        
         async function executeQuery() {
             const query = document.getElementById('sql-query').value.trim();
             const messageDiv = document.getElementById('message');
             const resultsDiv = document.getElementById('results');
             
             if (!query) {
-                messageDiv.innerHTML = '<div class="error">Please enter a SQL query.</div>';
+                showMessage('Please enter a SQL query.', 'error');
                 return;
             }
             
@@ -273,16 +702,16 @@
                 
                 if (response.ok) {
                     if (data.error) {
-                        messageDiv.innerHTML = `<div class="error">❌ Error: ${data.error}</div>`;
+                        showMessage(`Error: ${data.error}`, 'error');
                     } else {
                         messageDiv.innerHTML = `<div class="info">✅ Query executed successfully. ${data.row_count} row(s) returned.</div>`;
                         displayResults(data.columns, data.results);
                     }
                 } else {
-                    messageDiv.innerHTML = `<div class="error">❌ Error: ${data.error || 'Unknown error'}</div>`;
+                    showMessage(`Error: ${data.error || 'Unknown error'}`, 'error');
                 }
             } catch (error) {
-                messageDiv.innerHTML = `<div class="error">❌ Network error: ${error.message}</div>`;
+                showMessage(`Network error: ${error.message}`, 'error');
             }
         }
         
@@ -298,7 +727,7 @@
             
             // Header row
             columns.forEach(col => {
-                html += `<th>${col}</th>`;
+                html += `<th>${escapeHtml(col)}</th>`;
             });
             html += '</tr></thead><tbody>';
             
@@ -331,4 +760,3 @@
     </script>
 </body>
 </html>
-
