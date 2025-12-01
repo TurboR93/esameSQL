@@ -14,7 +14,7 @@ conn = sqlite3.connect(db_file)
 cursor = conn.cursor()
 
 # Read CSV and get headers
-csv_file = 'source_data/global-data-on-sustainable-energy.csv'
+csv_file = os.path.join('source_data', 'global-data-on-sustainable-energy.csv')
 
 with open(csv_file, 'r', encoding='utf-8') as f:
     reader = csv.reader(f)

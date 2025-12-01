@@ -1,57 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SQL Query Interface - Database Manager</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
         }
-        
+
         .container {
             max-width: 1600px;
             margin: 0 auto;
             background: white;
             border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
             display: flex;
             flex-direction: column;
             min-height: calc(100vh - 40px);
         }
-        
+
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             padding: 30px;
             text-align: center;
         }
-        
+
         .header h1 {
             font-size: 2em;
             margin-bottom: 10px;
         }
-        
+
         .header p {
             opacity: 0.9;
         }
-        
+
         .main-content {
             display: flex;
             flex: 1;
             overflow: hidden;
         }
-        
+
         .sidebar {
             width: 280px;
             background: #f8f9fa;
@@ -60,12 +62,12 @@
             flex-direction: column;
             overflow-y: auto;
         }
-        
+
         .sidebar-section {
             padding: 20px;
             border-bottom: 1px solid #dee2e6;
         }
-        
+
         .sidebar-section h3 {
             font-size: 14px;
             text-transform: uppercase;
@@ -74,11 +76,11 @@
             font-weight: 600;
             letter-spacing: 0.5px;
         }
-        
+
         .table-list {
             list-style: none;
         }
-        
+
         .table-item {
             display: flex;
             align-items: center;
@@ -91,23 +93,23 @@
             background: white;
             border: 1px solid #e0e0e0;
         }
-        
+
         .table-item:hover {
             background: #e3f2fd;
             border-color: #667eea;
         }
-        
+
         .table-item.active {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border-color: #667eea;
         }
-        
+
         .table-item-name {
             flex: 1;
             font-weight: 500;
         }
-        
+
         .table-item-delete {
             background: #ff4444;
             color: white;
@@ -119,34 +121,152 @@
             opacity: 0.7;
             transition: opacity 0.2s;
         }
-        
+
         .table-item.active .table-item-delete {
             background: rgba(255, 255, 255, 0.3);
         }
-        
+
         .table-item-delete:hover {
             opacity: 1;
         }
-        
+
         .content-area {
             flex: 1;
             display: flex;
             flex-direction: column;
             overflow-y: auto;
         }
-        
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #dee2e6;
+            background: #f8f9fa;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .visualization-section {
+            padding: 30px;
+        }
+
+        .viz-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .viz-button {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .viz-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        #chart-container {
+            min-height: 400px;
+        }
+
+        #chart-container canvas {
+            max-height: 600px;
+        }
+
+        .custom-viz-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .custom-viz-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .custom-viz-form select,
+        .custom-viz-form input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .custom-viz-form select:focus,
+        .custom-viz-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
         .query-section {
             padding: 30px;
             border-bottom: 1px solid #eee;
         }
-        
+
         .query-section label {
             display: block;
             margin-bottom: 10px;
             font-weight: 600;
             color: #333;
         }
-        
+
         textarea {
             width: 100%;
             min-height: 150px;
@@ -158,19 +278,19 @@
             resize: vertical;
             transition: border-color 0.3s;
         }
-        
+
         textarea:focus {
             outline: none;
             border-color: #667eea;
         }
-        
+
         .button-group {
             margin-top: 15px;
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
-        
+
         button {
             padding: 12px 30px;
             border: none;
@@ -180,50 +300,50 @@
             cursor: pointer;
             transition: all 0.3s;
         }
-        
+
         .btn-primary {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
-        
+
         .btn-primary:hover {
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
         }
-        
+
         .btn-secondary {
             background: #f5f5f5;
             color: #333;
         }
-        
+
         .btn-secondary:hover {
             background: #e0e0e0;
         }
-        
+
         .btn-danger {
             background: #ff4444;
             color: white;
         }
-        
+
         .btn-danger:hover {
             background: #cc0000;
         }
-        
+
         .upload-section {
             padding: 20px;
             background: #f8f9fa;
             border-bottom: 1px solid #dee2e6;
         }
-        
+
         .upload-section h3 {
             margin-bottom: 15px;
             color: #333;
         }
-        
+
         .file-input-wrapper {
             margin-bottom: 15px;
         }
-        
+
         .file-input-wrapper input[type="file"] {
             padding: 8px;
             border: 2px dashed #667eea;
@@ -231,7 +351,7 @@
             width: 100%;
             background: white;
         }
-        
+
         .preview-section {
             margin-top: 20px;
             padding: 15px;
@@ -240,20 +360,84 @@
             border: 1px solid #dee2e6;
             display: none;
         }
-        
+
         .preview-section.active {
             display: block;
         }
-        
+
         .preview-section h4 {
             margin-bottom: 10px;
             color: #333;
         }
-        
+
         .results-section {
             padding: 30px;
         }
-        
+
+        .query-results-cache {
+            margin-top: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .cached-result {
+            background: white;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .cached-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .cached-result-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .cached-result-delete {
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .cached-result-delete:hover {
+            background: #cc0000;
+        }
+
+        .cached-result-query {
+            font-family: monospace;
+            font-size: 12px;
+            color: #666;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .cached-result-content {
+            margin-top: 10px;
+        }
+
         .error {
             background: #fee;
             color: #c33;
@@ -262,7 +446,7 @@
             margin-bottom: 20px;
             border-left: 4px solid #c33;
         }
-        
+
         .info {
             background: #e3f2fd;
             color: #1976d2;
@@ -271,19 +455,19 @@
             margin-bottom: 20px;
             border-left: 4px solid #1976d2;
         }
-        
+
         .table-container {
             overflow-x: auto;
             margin-top: 20px;
         }
-        
+
         table {
             width: 100%;
             border-collapse: collapse;
             background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-        
+
         th {
             background: #f8f9fa;
             padding: 12px;
@@ -294,34 +478,34 @@
             position: sticky;
             top: 0;
         }
-        
+
         td {
             padding: 12px;
             border-bottom: 1px solid #dee2e6;
         }
-        
+
         tr:hover {
             background: #f8f9fa;
         }
-        
+
         .loading {
             text-align: center;
             padding: 40px;
             color: #666;
         }
-        
+
         .examples {
             margin-top: 20px;
             padding: 15px;
             background: #f8f9fa;
             border-radius: 8px;
         }
-        
+
         .examples h3 {
             margin-bottom: 10px;
             color: #333;
         }
-        
+
         .example-query {
             background: white;
             padding: 10px;
@@ -333,27 +517,27 @@
             border: 1px solid #ddd;
             transition: all 0.2s;
         }
-        
+
         .example-query:hover {
             background: #e3f2fd;
             border-color: #667eea;
         }
-        
+
         .preview-table {
             font-size: 12px;
         }
-        
+
         .preview-table th,
         .preview-table td {
             padding: 8px;
             font-size: 11px;
         }
-        
+
         @media (max-width: 768px) {
             .main-content {
                 flex-direction: column;
             }
-            
+
             .sidebar {
                 width: 100%;
                 max-height: 200px;
@@ -361,13 +545,14 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
             <h1>🗄️ SQL Query Interface</h1>
             <p id="header-subtitle">Query the Database</p>
         </div>
-        
+
         <div class="main-content">
             <div class="sidebar">
                 <div class="sidebar-section">
@@ -378,80 +563,230 @@
                         </li>
                     </ul>
                 </div>
-                
+
                 <div class="sidebar-section">
                     <h3>📤 Upload CSV</h3>
                     <div class="upload-section">
                         <div class="file-input-wrapper">
                             <input type="file" id="csv-file-input" accept=".csv" />
                         </div>
-                        <button class="btn-primary" onclick="uploadCSV()" style="width: 100%; padding: 10px;">Upload CSV</button>
-                        
+                        <button class="btn-primary" onclick="uploadCSV()" style="width: 100%; padding: 10px;">Upload
+                            CSV</button>
+
                         <div class="preview-section" id="preview-section">
                             <h4>Preview (First 20 rows)</h4>
                             <div id="preview-content"></div>
                             <div style="margin-top: 15px;">
-                                <button class="btn-primary" onclick="createTableFromPreview()" style="width: 100%;">Create Table</button>
+                                <button class="btn-primary" onclick="createTableFromPreview()"
+                                    style="width: 100%;">Create Table</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            
+
             <div class="content-area">
-                <div class="query-section">
-                    <label for="sql-query">Enter SQL Query (SELECT only):</label>
-                    <textarea id="sql-query" placeholder="SELECT * FROM table_name LIMIT 10;"></textarea>
-                    
-                    <div class="button-group">
-                        <button class="btn-primary" onclick="executeQuery()">▶ Execute Query</button>
-                        <button class="btn-secondary" onclick="clearQuery()">Clear</button>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('query', event)">📊 SQL Query</button>
+                    <button class="tab" onclick="switchTab('visualize', event)">📈 Visualizations</button>
+                </div>
+
+                <div id="query-tab" class="tab-content active">
+                    <div class="query-section">
+                        <label for="sql-query">Enter SQL Query (SELECT only):</label>
+                        <textarea id="sql-query" placeholder="SELECT * FROM table_name LIMIT 10;"></textarea>
+
+                        <div class="button-group">
+                            <button class="btn-primary" onclick="executeQuery()">▶ Execute Query</button>
+                            <button class="btn-secondary" onclick="clearQuery()">Clear</button>
+                            <button class="btn-secondary" onclick="getSchema()">SCHEMA</button>
+                        </div>
+
+                        <div class="examples">
+                            <h3>📋 Example Queries:</h3>
+                            <div class="example-query" id="example-1" onclick="setExampleQuery(1)">
+                                Click to load example query
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div class="examples">
-                        <h3>📋 Example Queries:</h3>
-                        <div class="example-query" id="example-1" onclick="setExampleQuery(1)">
-                            Click to load example query
+
+                    <div class="results-section">
+                        <div id="message"></div>
+                        <div id="results"></div>
+                        <div id="query-results-cache" class="query-results-cache" style="display: none;">
+                            <div style="padding: 15px; margin: 0; border-bottom: 2px solid #dee2e6; background: white; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;">
+                                <h3 style="margin: 0;">📋 Query Results Cache (Last 20)</h3>
+                                <button class="btn-danger" onclick="clearAllCachedResults()" style="padding: 5px 15px; font-size: 12px;">Clear All</button>
+                            </div>
+                            <div id="cached-results-list"></div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="results-section">
-                    <div id="message"></div>
-                    <div id="results"></div>
+
+                <div id="visualize-tab" class="tab-content">
+                    <div class="visualization-section">
+                        <h2 style="margin-bottom: 10px; color: #333;">Data Visualizations</h2>
+                        <div id="selected-table-info" style="margin-bottom: 20px; padding: 10px; background: #e3f2fd; border-radius: 6px; border-left: 4px solid #1976d2;">
+                            <strong>Selected Table:</strong> <span id="current-table-display" style="color: #1976d2;">None - Please select a table from the sidebar</span>
+                        </div>
+                        
+                        <div class="viz-buttons">
+                            <button class="viz-button" onclick="showVizConfig('line')">
+                                📈 Line Chart
+                            </button>
+                            <button class="viz-button" onclick="showVizConfig('bar')">
+                                📊 Bar Chart
+                            </button>
+                            <button class="viz-button" onclick="showVizConfig('scatter')">
+                                🌍 Scatter Plot
+                            </button>
+                            <button class="viz-button" onclick="showVizConfig('pie')">
+                                🥧 Pie Chart
+                            </button>
+                        </div>
+
+                        <div id="viz-config-panel" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 2px solid #667eea;">
+                            <h3 style="margin-bottom: 15px; color: #333;">Configure Visualization</h3>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <label for="viz-x-column"><strong>X-Axis / Category Column:</strong></label>
+                                    <select id="viz-x-column" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; margin-top: 5px;">
+                                        <option value="">-- Select Column --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="viz-y-column"><strong>Y-Axis / Value Column:</strong></label>
+                                    <select id="viz-y-column" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; margin-top: 5px;">
+                                        <option value="">-- Select Column --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <label for="viz-group-column"><strong>Group By (Optional):</strong></label>
+                                    <select id="viz-group-column" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; margin-top: 5px;">
+                                        <option value="">-- None (Single Series) --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="viz-aggregate"><strong>Aggregation (for Group By):</strong></label>
+                                    <select id="viz-aggregate" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; margin-top: 5px;">
+                                        <option value="SUM">SUM</option>
+                                        <option value="AVG">AVG (Average)</option>
+                                        <option value="COUNT">COUNT</option>
+                                        <option value="MAX">MAX</option>
+                                        <option value="MIN">MIN</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 15px;">
+                                <label for="viz-filter-column"><strong>Filter Column (Optional):</strong></label>
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-top: 5px;">
+                                    <select id="viz-filter-column" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                                        <option value="">-- No Filter --</option>
+                                    </select>
+                                    <select id="viz-filter-operator" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                                        <option value="=">=</option>
+                                        <option value="!=">!=</option>
+                                        <option value=">">&gt;</option>
+                                        <option value="<">&lt;</option>
+                                        <option value=">=">&gt;=</option>
+                                        <option value="<=">&lt;=</option>
+                                        <option value="LIKE">LIKE</option>
+                                        <option value="IN">IN</option>
+                                    </select>
+                                    <input type="text" id="viz-filter-value" placeholder="Filter value" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                                    <input type="number" id="viz-limit" placeholder="Limit rows" value="100" min="1" max="10000" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-primary" onclick="createDynamicVisualization()" style="flex: 1;">
+                                    Generate Visualization
+                                </button>
+                                <button class="btn-secondary" onclick="hideVizConfig()" style="padding: 10px 20px;">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="custom-viz-form">
+                            <h3 style="margin-bottom: 15px;">Custom Visualization from Query</h3>
+                            <label for="custom-query">SQL Query:</label>
+                            <textarea id="custom-query" placeholder="SELECT Entity, Renewable_energy_share... FROM sustainable_energy WHERE..." style="min-height: 100px;"></textarea>
+                            
+                            <label for="chart-type">Chart Type:</label>
+                            <select id="chart-type">
+                                <option value="bar">Bar Chart</option>
+                                <option value="line">Line Chart</option>
+                                <option value="pie">Pie Chart</option>
+                                <option value="scatter">Scatter Plot</option>
+                            </select>
+
+                            <label for="x-column">X-Axis Column (leave empty for auto-detect):</label>
+                            <input type="text" id="x-column" placeholder="Entity, Country, Year, etc.">
+
+                            <label for="y-column">Y-Axis Column (leave empty for auto-detect):</label>
+                            <input type="text" id="y-column" placeholder="Value, Count, Percentage, etc.">
+
+                            <button class="btn-primary" onclick="createCustomVisualization()" style="width: 100%;">
+                                Create Custom Visualization
+                            </button>
+                        </div>
+
+                        <div id="country-selector" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                            <label for="country-input">Select Country:</label>
+                            <input type="text" id="country-input" placeholder="Italy, Germany, France, etc." style="width: 200px; padding: 10px; margin: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                            <button class="btn-primary" onclick="createCountryDashboard()" style="padding: 10px 20px;">Generate Dashboard</button>
+                            <button class="btn-secondary" onclick="document.getElementById('country-selector').style.display='none'" style="padding: 10px 20px;">Cancel</button>
+                        </div>
+
+                        <div id="visualization-results">
+                            <div id="viz-message"></div>
+                            <div id="chart-container"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <script>
         let currentTable = null;
         let uploadedFilename = null;
         let previewData = null;
-        
+        let currentChart = null;
+        let tableSchema = null;
+        let currentVizType = null;
+        let queryResultsCache = []; // Store last 20 query results
+        const MAX_CACHE_SIZE = 20;
+
         // Load tables on page load
-        window.addEventListener('DOMContentLoaded', function() {
+        window.addEventListener('DOMContentLoaded', function () {
             loadTables();
         });
-        
+
         async function loadTables() {
             try {
                 const response = await fetch('/tables');
                 const data = await response.json();
-                
+
                 if (data.error) {
                     console.error('Error loading tables:', data.error);
                     return;
                 }
-                
+
                 const tableList = document.getElementById('table-list');
                 tableList.innerHTML = '';
-                
+
                 if (data.tables.length === 0) {
                     tableList.innerHTML = '<li class="table-item"><span class="table-item-name">No tables found</span></li>';
                     return;
                 }
-                
+
                 data.tables.forEach(tableName => {
                     const li = document.createElement('li');
                     li.className = 'table-item';
@@ -462,69 +797,249 @@
                     li.onclick = () => selectTable(tableName);
                     tableList.appendChild(li);
                 });
-                
+
                 // Select first table by default
                 if (data.tables.length > 0 && !currentTable) {
                     selectTable(data.tables[0]);
+                } else if (currentTable) {
+                    // Update visualization display if table is already selected
+                    const tableDisplay = document.getElementById('current-table-display');
+                    if (tableDisplay) {
+                        tableDisplay.textContent = currentTable;
+                        tableDisplay.style.color = '#1976d2';
+                    }
+                    // Reload schema if needed
+                    if (!tableSchema) {
+                        loadTableSchema(currentTable);
+                    }
                 }
             } catch (error) {
                 console.error('Error loading tables:', error);
             }
         }
-        
+
         function selectTable(tableName) {
             currentTable = tableName;
-            
+
             // Update active state
             document.querySelectorAll('.table-item').forEach(item => {
                 item.classList.remove('active');
             });
-            
+
             document.querySelectorAll('.table-item').forEach(item => {
                 if (item.querySelector('.table-item-name').textContent === tableName) {
                     item.classList.add('active');
                 }
             });
-            
+
             // Update header
             document.getElementById('header-subtitle').textContent = `Querying: ${tableName}`;
-            
+
+            // Update visualization section
+            const tableDisplay = document.getElementById('current-table-display');
+            if (tableDisplay) {
+                tableDisplay.textContent = tableName;
+                tableDisplay.style.color = '#1976d2';
+            }
+
+            // Load schema for visualization builder
+            loadTableSchema(tableName);
+
             // Update example queries
             updateExampleQueries(tableName);
         }
-        
+
+        async function loadTableSchema(tableName) {
+            try {
+                const response = await fetch(`/schema/${encodeURIComponent(tableName)}`);
+                const data = await response.json();
+
+                if (response.ok && !data.error) {
+                    tableSchema = data.results;
+                    populateVizColumns();
+                }
+            } catch (error) {
+                console.error('Error loading schema:', error);
+            }
+        }
+
+        function populateVizColumns() {
+            if (!tableSchema) return;
+
+            const xColumn = document.getElementById('viz-x-column');
+            const yColumn = document.getElementById('viz-y-column');
+            const groupColumn = document.getElementById('viz-group-column');
+            const filterColumn = document.getElementById('viz-filter-column');
+
+            // Clear existing options (except first)
+            [xColumn, yColumn, groupColumn, filterColumn].forEach(select => {
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+            });
+
+            // Add columns to all selects
+            tableSchema.forEach(col => {
+                const colName = col.name;
+                const colType = col.type;
+                const optionText = `${colName} (${colType})`;
+
+                [xColumn, yColumn, groupColumn, filterColumn].forEach(select => {
+                    const option = document.createElement('option');
+                    option.value = colName;
+                    option.textContent = optionText;
+                    // Add data attribute for type
+                    option.setAttribute('data-type', colType);
+                    select.appendChild(option);
+                });
+            });
+
+            // Auto-select common column patterns if available
+            const textColumns = Array.from(xColumn.options).filter(opt => {
+                const type = opt.getAttribute('data-type') || '';
+                return type.toUpperCase().includes('TEXT') || type.toUpperCase().includes('CHAR');
+            });
+            const numericColumns = Array.from(yColumn.options).filter(opt => {
+                const type = opt.getAttribute('data-type') || '';
+                return type.toUpperCase().includes('REAL') || type.toUpperCase().includes('INT') || 
+                       type.toUpperCase().includes('NUMERIC') || type.toUpperCase().includes('FLOAT');
+            });
+
+            // Auto-select first text column for X if not already selected
+            if (!xColumn.value && textColumns.length > 0) {
+                xColumn.value = textColumns[0].value;
+            }
+
+            // Auto-select first numeric column for Y if not already selected
+            if (!yColumn.value && numericColumns.length > 0) {
+                yColumn.value = numericColumns[0].value;
+            }
+        }
+
+        function showVizConfig(vizType) {
+            if (!currentTable) {
+                showVizMessage('Please select a table from the sidebar first.', 'error');
+                return;
+            }
+
+            if (!tableSchema) {
+                showVizMessage('Loading table schema...', 'info');
+                loadTableSchema(currentTable).then(() => {
+                    currentVizType = vizType;
+                    document.getElementById('viz-config-panel').style.display = 'block';
+                });
+            } else {
+                currentVizType = vizType;
+                document.getElementById('viz-config-panel').style.display = 'block';
+            }
+        }
+
+        function hideVizConfig() {
+            document.getElementById('viz-config-panel').style.display = 'none';
+        }
+
+        async function createDynamicVisualization() {
+            if (!currentTable) {
+                showVizMessage('Please select a table from the sidebar first.', 'error');
+                return;
+            }
+
+            const xColumn = document.getElementById('viz-x-column').value;
+            const yColumn = document.getElementById('viz-y-column').value;
+            const groupColumn = document.getElementById('viz-group-column').value;
+            const aggregate = document.getElementById('viz-aggregate').value;
+            const filterColumn = document.getElementById('viz-filter-column').value;
+            const filterOperator = document.getElementById('viz-filter-operator').value;
+            const filterValue = document.getElementById('viz-filter-value').value;
+            const limit = parseInt(document.getElementById('viz-limit').value) || 100;
+
+            if (!xColumn || !yColumn) {
+                showVizMessage('Please select both X-axis and Y-axis columns.', 'error');
+                return;
+            }
+
+            const messageDiv = document.getElementById('viz-message');
+            const chartContainer = document.getElementById('chart-container');
+            
+            messageDiv.innerHTML = '<div class="loading">⏳ Generating visualization...</div>';
+            chartContainer.innerHTML = '';
+
+            // Destroy existing chart
+            if (currentChart) {
+                currentChart.destroy();
+                currentChart = null;
+            }
+
+            try {
+                const response = await fetch('/visualize/dynamic', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        table_name: currentTable,
+                        chart_type: currentVizType,
+                        x_column: xColumn,
+                        y_column: yColumn,
+                        group_column: groupColumn || null,
+                        aggregate: groupColumn ? aggregate : null,
+                        filter_column: filterColumn || null,
+                        filter_operator: filterColumn ? filterOperator : null,
+                        filter_value: filterColumn ? filterValue : null,
+                        limit: limit
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.error) {
+                        showVizMessage(data.error, 'error');
+                    } else {
+                        messageDiv.innerHTML = '<div class="info">✅ Visualization generated successfully!</div>';
+                        renderChart(data);
+                        // Keep the panel open so user can adjust settings and regenerate
+                    }
+                } else {
+                    showVizMessage(data.error || 'Unknown error', 'error');
+                }
+            } catch (error) {
+                showVizMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+
         function updateExampleQueries(tableName) {
             const exampleDiv = document.getElementById('example-1');
             exampleDiv.onclick = () => setQuery(`SELECT * FROM ${tableName} LIMIT 10;`);
             exampleDiv.textContent = `SELECT * FROM ${tableName} LIMIT 10;`;
         }
-        
+
         async function uploadCSV() {
             const fileInput = document.getElementById('csv-file-input');
             const file = fileInput.files[0];
-            
+
             if (!file) {
                 showMessage('Please select a CSV file first.', 'error');
                 return;
             }
-            
+
             if (!file.name.toLowerCase().endsWith('.csv')) {
                 showMessage('Please select a CSV file.', 'error');
                 return;
             }
-            
+
             const formData = new FormData();
             formData.append('file', file);
-            
+
             try {
                 showMessage('Uploading file...', 'info');
                 const response = await fetch('/upload-csv', {
                     method: 'POST',
                     body: formData
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (response.ok && data.success) {
                     uploadedFilename = data.filename;
                     showMessage('File uploaded successfully. Loading preview...', 'info');
@@ -536,7 +1051,7 @@
                 showMessage(`Network error: ${error.message}`, 'error');
             }
         }
-        
+
         async function previewCSV(filename) {
             try {
                 const response = await fetch('/preview-csv', {
@@ -546,9 +1061,9 @@
                     },
                     body: JSON.stringify({ filename: filename })
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (response.ok) {
                     previewData = data;
                     displayPreview(data);
@@ -559,20 +1074,20 @@
                 showMessage(`Network error: ${error.message}`, 'error');
             }
         }
-        
+
         function displayPreview(data) {
             const previewSection = document.getElementById('preview-section');
             const previewContent = document.getElementById('preview-content');
-            
+
             let html = '<div class="table-container"><table class="preview-table"><thead><tr>';
-            
+
             // Header row with types
             data.headers.forEach((header, idx) => {
                 const type = data.column_types[idx] || 'TEXT';
                 html += `<th>${escapeHtml(header)}<br><small style="color: #666;">${type}</small></th>`;
             });
             html += '</tr></thead><tbody>';
-            
+
             // Sample rows
             data.sample_rows.forEach(row => {
                 html += '<tr>';
@@ -582,20 +1097,20 @@
                 });
                 html += '</tr>';
             });
-            
+
             html += '</tbody></table></div>';
             html += `<p style="margin-top: 10px; color: #666; font-size: 12px;">Showing ${data.sample_rows.length} of ${data.row_count} preview rows</p>`;
-            
+
             previewContent.innerHTML = html;
             previewSection.classList.add('active');
         }
-        
+
         async function createTableFromPreview() {
             if (!uploadedFilename || !previewData) {
                 showMessage('No preview data available.', 'error');
                 return;
             }
-            
+
             try {
                 showMessage('Creating table...', 'info');
                 const response = await fetch('/create-table', {
@@ -605,9 +1120,9 @@
                     },
                     body: JSON.stringify({ filename: uploadedFilename })
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (response.ok && data.success) {
                     showMessage(`Table "${data.table_name}" created successfully with ${data.rows_inserted} rows!`, 'info');
                     // Reset upload form
@@ -626,27 +1141,32 @@
                 showMessage(`Network error: ${error.message}`, 'error');
             }
         }
-        
+
         async function deleteTable(tableName, event) {
             event.stopPropagation();
-            
+
             if (!confirm(`Are you sure you want to delete table "${tableName}"? This action cannot be undone.`)) {
                 return;
             }
-            
+
             try {
                 const response = await fetch(`/table/${encodeURIComponent(tableName)}`, {
                     method: 'DELETE'
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (response.ok && data.success) {
                     showMessage(`Table "${tableName}" deleted successfully.`, 'info');
                     await loadTables();
                     if (currentTable === tableName) {
                         currentTable = null;
                         document.getElementById('header-subtitle').textContent = 'Query the Database';
+                        const tableDisplay = document.getElementById('current-table-display');
+                        if (tableDisplay) {
+                            tableDisplay.textContent = 'None - Please select a table from the sidebar';
+                            tableDisplay.style.color = '#666';
+                        }
                     }
                 } else {
                     showMessage(`Error: ${data.error}`, 'error');
@@ -655,40 +1175,40 @@
                 showMessage(`Network error: ${error.message}`, 'error');
             }
         }
-        
+
         function setQuery(query) {
             document.getElementById('sql-query').value = query;
         }
-        
+
         function setExampleQuery(num) {
             // This will be updated by selectTable
         }
-        
+
         function clearQuery() {
             document.getElementById('sql-query').value = '';
             document.getElementById('results').innerHTML = '';
             document.getElementById('message').innerHTML = '';
         }
-        
+
         function showMessage(message, type) {
             const messageDiv = document.getElementById('message');
             const className = type === 'error' ? 'error' : 'info';
             messageDiv.innerHTML = `<div class="${className}">${escapeHtml(message)}</div>`;
         }
-        
+
         async function executeQuery() {
             const query = document.getElementById('sql-query').value.trim();
             const messageDiv = document.getElementById('message');
             const resultsDiv = document.getElementById('results');
-            
+
             if (!query) {
                 showMessage('Please enter a SQL query.', 'error');
                 return;
             }
-            
+
             messageDiv.innerHTML = '<div class="loading">⏳ Executing query...</div>';
             resultsDiv.innerHTML = '';
-            
+
             try {
                 const response = await fetch('/query', {
                     method: 'POST',
@@ -697,14 +1217,49 @@
                     },
                     body: JSON.stringify({ query: query })
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (response.ok) {
                     if (data.error) {
                         showMessage(`Error: ${data.error}`, 'error');
                     } else {
+                        const query = document.getElementById('sql-query').value.trim();
                         messageDiv.innerHTML = `<div class="info">✅ Query executed successfully. ${data.row_count} row(s) returned.</div>`;
+                        displayResults(data.columns, data.results);
+                        
+                        // Add to cache
+                        addToCache(query, data.columns, data.results, data.row_count);
+                    }
+                } else {
+                    showMessage(`Error: ${data.error || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function getSchema() {
+            if (!currentTable) {
+                showMessage('Please select a table first.', 'error');
+                return;
+            }
+
+            const messageDiv = document.getElementById('message');
+            const resultsDiv = document.getElementById('results');
+
+            messageDiv.innerHTML = '<div class="loading">⏳ Fetching schema...</div>';
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch(`/schema/${encodeURIComponent(currentTable)}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.error) {
+                        showMessage(`Error: ${data.error}`, 'error');
+                    } else {
+                        messageDiv.innerHTML = `<div class="info">✅ Schema for table "${escapeHtml(currentTable)}" retrieved successfully.</div>`;
                         displayResults(data.columns, data.results);
                     }
                 } else {
@@ -714,23 +1269,23 @@
                 showMessage(`Network error: ${error.message}`, 'error');
             }
         }
-        
+
         function displayResults(columns, results) {
             const resultsDiv = document.getElementById('results');
-            
+
             if (!columns || columns.length === 0 || !results || results.length === 0) {
                 resultsDiv.innerHTML = '<p>No results to display.</p>';
                 return;
             }
-            
+
             let html = '<div class="table-container"><table><thead><tr>';
-            
+
             // Header row
             columns.forEach(col => {
                 html += `<th>${escapeHtml(col)}</th>`;
             });
             html += '</tr></thead><tbody>';
-            
+
             // Data rows
             results.forEach(row => {
                 html += '<tr>';
@@ -740,23 +1295,432 @@
                 });
                 html += '</tr>';
             });
-            
+
             html += '</tbody></table></div>';
             resultsDiv.innerHTML = html;
         }
-        
+
+        function addToCache(query, columns, results, rowCount) {
+            // Create cache entry
+            const cacheEntry = {
+                id: Date.now(),
+                query: query,
+                columns: columns,
+                results: results,
+                rowCount: rowCount,
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Add to beginning of cache
+            queryResultsCache.unshift(cacheEntry);
+
+            // Keep only last MAX_CACHE_SIZE entries
+            if (queryResultsCache.length > MAX_CACHE_SIZE) {
+                queryResultsCache = queryResultsCache.slice(0, MAX_CACHE_SIZE);
+            }
+
+            // Render cache
+            renderCache();
+        }
+
+        function renderCache() {
+            const cacheContainer = document.getElementById('query-results-cache');
+            const cacheList = document.getElementById('cached-results-list');
+
+            if (queryResultsCache.length === 0) {
+                cacheContainer.style.display = 'none';
+                return;
+            }
+
+            cacheContainer.style.display = 'block';
+            cacheList.innerHTML = '';
+
+            queryResultsCache.forEach((entry, index) => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'cached-result';
+                resultDiv.id = `cached-result-${entry.id}`;
+
+                // Create header with delete button
+                const header = document.createElement('div');
+                header.className = 'cached-result-header';
+                header.innerHTML = `
+                    <div class="cached-result-title">
+                        Result #${index + 1} - ${entry.rowCount} row(s) - ${entry.timestamp}
+                    </div>
+                    <button class="cached-result-delete" onclick="deleteCachedResult(${entry.id})">🗑️ Delete</button>
+                `;
+
+                // Create query display
+                const queryDiv = document.createElement('div');
+                queryDiv.className = 'cached-result-query';
+                queryDiv.textContent = entry.query;
+
+                // Create content
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'cached-result-content';
+                contentDiv.innerHTML = generateResultsTable(entry.columns, entry.results);
+
+                resultDiv.appendChild(header);
+                resultDiv.appendChild(queryDiv);
+                resultDiv.appendChild(contentDiv);
+                cacheList.appendChild(resultDiv);
+            });
+        }
+
+        function generateResultsTable(columns, results) {
+            if (!columns || columns.length === 0 || !results || results.length === 0) {
+                return '<p>No results to display.</p>';
+            }
+
+            let html = '<div class="table-container"><table><thead><tr>';
+
+            // Header row
+            columns.forEach(col => {
+                html += `<th>${escapeHtml(col)}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            // Data rows
+            results.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    const value = row[col];
+                    html += `<td>${value !== null && value !== undefined ? escapeHtml(String(value)) : '<em>NULL</em>'}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+            return html;
+        }
+
+        function deleteCachedResult(id) {
+            queryResultsCache = queryResultsCache.filter(entry => entry.id !== id);
+            renderCache();
+        }
+
+        function clearAllCachedResults() {
+            if (confirm('Are you sure you want to clear all cached query results?')) {
+                queryResultsCache = [];
+                renderCache();
+            }
+        }
+
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
-        
+
         // Allow Ctrl+Enter to execute query
-        document.getElementById('sql-query').addEventListener('keydown', function(e) {
+        document.getElementById('sql-query').addEventListener('keydown', function (e) {
             if (e.ctrlKey && e.key === 'Enter') {
                 executeQuery();
             }
         });
+
+        function switchTab(tabName, event) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            if (event) {
+                event.target.classList.add('active');
+            } else {
+                document.querySelectorAll('.tab').forEach(tab => {
+                    if (tab.textContent.includes(tabName === 'query' ? 'SQL Query' : 'Visualizations')) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+
+            // Load schema when switching to visualization tab
+            if (tabName === 'visualize' && currentTable && !tableSchema) {
+                loadTableSchema(currentTable);
+            }
+        }
+
+        function showVizMessage(message, type) {
+            const messageDiv = document.getElementById('viz-message');
+            const className = type === 'error' ? 'error' : 'info';
+            // Don't escape HTML if message contains HTML tags (like <br>, <strong>, <code>)
+            if (message.includes('<')) {
+                messageDiv.innerHTML = `<div class="${className}">${message}</div>`;
+            } else {
+                messageDiv.innerHTML = `<div class="${className}">${escapeHtml(message)}</div>`;
+            }
+        }
+
+        function showCountrySelector() {
+            document.getElementById('country-selector').style.display = 'block';
+        }
+
+        async function createCountryDashboard() {
+            const country = document.getElementById('country-input').value.trim() || 'Italy';
+            await createVisualization('country_dashboard', country);
+            document.getElementById('country-selector').style.display = 'none';
+        }
+
+        async function createVisualization(vizType, country = null) {
+            if (!currentTable) {
+                showVizMessage('Please select a table from the sidebar first.', 'error');
+                return;
+            }
+
+            const messageDiv = document.getElementById('viz-message');
+            const chartContainer = document.getElementById('chart-container');
+            
+            messageDiv.innerHTML = '<div class="loading">⏳ Generating visualization...</div>';
+            chartContainer.innerHTML = '';
+
+            // Destroy existing chart
+            if (currentChart) {
+                currentChart.destroy();
+                currentChart = null;
+            }
+
+            const requestBody = {
+                table_name: currentTable
+            };
+            
+            if (country) {
+                requestBody.country = country;
+            }
+
+            try {
+                const response = await fetch('/visualize/' + vizType, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.error) {
+                        let errorMsg = data.error;
+                        if (errorMsg.includes('Table not found') || errorMsg.includes('no such table')) {
+                            errorMsg += '<br><br><strong>💡 Tip:</strong> Please select a table from the sidebar, or upload a CSV file using the upload feature to create a new table.';
+                        } else if (errorMsg.includes('Missing columns')) {
+                            errorMsg += '<br><br><strong>💡 Tip:</strong> This visualization requires specific columns. Try using the "Custom Visualization" feature with your own SQL query, or select a different table.';
+                        }
+                        showVizMessage(errorMsg, 'error');
+                    } else {
+                        messageDiv.innerHTML = '<div class="info">✅ Visualization generated successfully!</div>';
+                        renderChart(data);
+                    }
+                } else {
+                    let errorMsg = data.error || 'Unknown error';
+                    if (errorMsg.includes('Table not found') || errorMsg.includes('no such table')) {
+                        errorMsg += '<br><br><strong>💡 Tip:</strong> Please select a table from the sidebar, or upload a CSV file using the upload feature to create a new table.';
+                    } else if (errorMsg.includes('Missing columns')) {
+                        errorMsg += '<br><br><strong>💡 Tip:</strong> This visualization requires specific columns. Try using the "Custom Visualization" feature with your own SQL query, or select a different table.';
+                    }
+                    showVizMessage(errorMsg, 'error');
+                }
+            } catch (error) {
+                showVizMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function createCustomVisualization() {
+            if (!currentTable) {
+                showVizMessage('Please select a table from the sidebar first.', 'error');
+                return;
+            }
+
+            const query = document.getElementById('custom-query').value.trim();
+            const chartType = document.getElementById('chart-type').value;
+            const xColumn = document.getElementById('x-column').value.trim();
+            const yColumn = document.getElementById('y-column').value.trim();
+
+            if (!query) {
+                showVizMessage('Please enter a SQL query.', 'error');
+                return;
+            }
+
+            const messageDiv = document.getElementById('viz-message');
+            const chartContainer = document.getElementById('chart-container');
+            
+            messageDiv.innerHTML = '<div class="loading">⏳ Generating visualization...</div>';
+            chartContainer.innerHTML = '';
+
+            // Destroy existing chart
+            if (currentChart) {
+                currentChart.destroy();
+                currentChart = null;
+            }
+
+            try {
+                const response = await fetch('/visualize/custom', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        table_name: currentTable,
+                        query: query,
+                        chart_type: chartType,
+                        x_column: xColumn,
+                        y_column: yColumn
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.error) {
+                        showVizMessage(`Error: ${data.error}`, 'error');
+                    } else {
+                        messageDiv.innerHTML = '<div class="info">✅ Custom visualization generated successfully!</div>';
+                        renderChart(data);
+                    }
+                } else {
+                    showVizMessage(`Error: ${data.error || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showVizMessage(`Network error: ${error.message}`, 'error');
+            }
+        }
+
+        function renderChart(chartData) {
+            const chartContainer = document.getElementById('chart-container');
+            
+            // Create canvas element
+            const canvas = document.createElement('canvas');
+            canvas.id = 'chart-canvas';
+            chartContainer.innerHTML = '';
+            chartContainer.appendChild(canvas);
+
+            const ctx = canvas.getContext('2d');
+
+            // Determine if this is a multi-axis chart (country dashboard)
+            const isMultiAxis = chartData.country && chartData.datasets && chartData.datasets.length > 1;
+            const isScatter = chartData.type === 'scatter';
+            
+            // Prepare datasets with proper yAxisID for multi-axis charts
+            const datasets = chartData.datasets.map((dataset, index) => {
+                if (isMultiAxis) {
+                    const axisIds = ['y', 'y1', 'y2', 'y3'];
+                    return {
+                        ...dataset,
+                        yAxisID: axisIds[index] || 'y'
+                    };
+                }
+                return dataset;
+            });
+
+            // Prepare chart configuration
+            const config = {
+                type: chartData.type || 'bar',
+                data: {
+                    labels: isScatter ? undefined : (chartData.labels || []),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: chartData.title || (chartData.country ? `${chartData.country} Dashboard` : 'Data Visualization'),
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: isScatter ? {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: chartData.x_label || 'X-Axis'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: chartData.y_label || 'Y-Axis'
+                            }
+                        }
+                    } : isMultiAxis ? {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Year'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Renewable Energy Share (%)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Electricity (TWh)'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                        y2: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Access (%)'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                        y3: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'CO2 Emissions (kt)'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    } : {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            };
+
+            // Create chart
+            currentChart = new Chart(ctx, config);
+        }
     </script>
 </body>
+
 </html>
